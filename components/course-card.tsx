@@ -1,0 +1,220 @@
+"use client";
+import { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  Check,
+  TriangleAlert,
+  Minus,
+  Plus,
+  Pencil,
+  Trash2,
+  FlaskConical,
+  ChevronDown,
+} from "lucide-react";
+import { calculate, percentage, simulate } from "@/lib/attendance";
+import type { Course } from "@/lib/storage";
+const fmt = (n: number | null) => (n === null ? "—" : n.toFixed(1) + "%");
+export default function CourseCard({
+  course,
+  target,
+  index,
+  onEdit,
+  onDelete,
+}: {
+  course: Course;
+  target: number;
+  index: number;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const [open, setOpen] = useState(false),
+    [attend, setAttend] = useState(0),
+    [miss, setMiss] = useState(0);
+  const reduced = useReducedMotion();
+  const p = course.target ?? target;
+  const result = calculate({ ...course, target: p });
+  if (!result) return null;
+  const count =
+    course.remaining !== undefined
+      ? result.maxMiss
+      : result.passing
+        ? result.canMiss
+        : result.mustAttend;
+  const headline =
+    course.remaining !== undefined && !result.reachable
+      ? "Target out of reach"
+      : !result.passing && course.remaining === undefined
+        ? count === null
+          ? "A fresh start needed"
+          : `Attend ${count} more ${count === 1 ? "class" : "classes"}`
+        : `You can miss ${count} ${course.remaining !== undefined ? "of " + course.remaining : "more"} ${count === 1 ? "class" : "classes"}`;
+  return (
+    <motion.article
+      className="course-card"
+      initial={reduced ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.05 }}
+      whileHover={reduced ? undefined : { y: -2 }}
+    >
+      <div className="card-top">
+        <span className="course-index">
+          {String(index + 1).padStart(2, "0")} <span>/ COURSE</span>
+        </span>
+        <div className="card-actions">
+          <button
+            className="icon-btn"
+            aria-label={`Edit ${course.name}`}
+            onClick={onEdit}
+          >
+            <Pencil size={15} />
+          </button>
+          <button
+            className="icon-btn"
+            aria-label={`Delete ${course.name}`}
+            onClick={onDelete}
+          >
+            <Trash2 size={15} />
+          </button>
+        </div>
+      </div>
+      <h3>{course.name}</h3>
+      <div className="attendance-row">
+        <div className="percentage">
+          {result.percent === null ? "—" : result.percent.toFixed(1)}
+          <span>%</span>
+        </div>
+        <span className={`status ${result.status.toLowerCase()}`}>
+          {result.status === "Safe" ? (
+            <Check size={13} />
+          ) : (
+            <TriangleAlert size={13} />
+          )}{" "}
+          {result.status}
+        </span>
+      </div>
+      <div
+        className="progress"
+        role="progressbar"
+        aria-label={`${course.name} attendance, target ${p}%`}
+        aria-valuenow={result.percent ?? 0}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
+        <motion.div
+          className={result.status.toLowerCase()}
+          initial={{ width: 0 }}
+          animate={{ width: `${result.percent ?? 0}%` }}
+          transition={{ duration: reduced ? 0 : 0.8 }}
+        />
+        <i style={{ left: `${Math.min(p, 99.5)}%` }} />
+      </div>
+      <div className="progress-labels">
+        <span>
+          {course.attended} of {course.total} attended
+        </span>
+        <span>Target {p}%</span>
+      </div>
+      <div className="card-headline">
+        <span className="eyebrow">
+          {!result.passing && course.remaining === undefined
+            ? "LET’S GET YOU BACK ON TRACK"
+            : "YOUR BREATHING ROOM"}
+        </span>
+        <h4>
+          {headline}
+          <span>.</span>
+        </h4>
+        <p>
+          {!result.reachable
+            ? `Even with perfect attendance, your best final result is ${fmt(result.bestFinal)}.`
+            : result.mustAttend === null
+              ? "Past absences make a 100% target unreachable."
+              : course.remaining !== undefined
+                ? "Before the semester ends, at your current target."
+                : result.passing
+                  ? "And still stay on the right side of your target."
+                  : "Consecutively, to get back to your target."}
+        </p>
+      </div>
+      {course.remaining !== undefined && (
+        <div className="comparison">
+          {[0, result.maxMiss ?? 0, (result.maxMiss ?? 0) + 1].map((n, i) => (
+            <div key={i}>
+              <span>
+                Miss {n}
+                {n > course.remaining! ? " · N/A" : ""}
+              </span>
+              <strong>
+                {n > course.remaining!
+                  ? "—"
+                  : fmt(
+                      percentage(
+                        course.attended + course.remaining! - n,
+                        course.total + course.remaining!,
+                      ),
+                    )}
+              </strong>
+            </div>
+          ))}
+        </div>
+      )}
+      <button
+        className="what-if-toggle"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <span>
+          <FlaskConical size={15} /> Explore a what-if
+        </span>
+        <ChevronDown
+          size={16}
+          style={{ transform: open ? "rotate(180deg)" : undefined }}
+        />
+      </button>
+      {open && (
+        <div className="what-if">
+          {[
+            { label: "Attend", n: attend, set: setAttend },
+            { label: "Miss", n: miss, set: setMiss },
+          ].map((s) => (
+            <div className="stepper-row" key={s.label}>
+              <span>{s.label} more</span>
+              <div className="stepper">
+                <button
+                  aria-label={`${s.label} fewer`}
+                  disabled={s.n === 0}
+                  onClick={() => s.set(Math.max(0, s.n - 1))}
+                >
+                  <Minus size={14} />
+                </button>
+                <output>{s.n}</output>
+                <button
+                  aria-label={`${s.label} more`}
+                  disabled={s.n >= 1000000}
+                  onClick={() => s.set(s.n + 1)}
+                >
+                  <Plus size={14} />
+                </button>
+              </div>
+            </div>
+          ))}
+          <div className="simulation" aria-live="polite">
+            Your new attendance{" "}
+            <strong>
+              {fmt(simulate({ ...course, target: p }, attend, miss))}
+            </strong>
+          </div>
+          <button
+            className="text-btn"
+            onClick={() => {
+              setAttend(0);
+              setMiss(0);
+            }}
+          >
+            Reset simulation
+          </button>
+        </div>
+      )}
+    </motion.article>
+  );
+}

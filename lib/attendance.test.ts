@@ -1,0 +1,52 @@
+import { describe, it, expect } from "vitest";
+import { calculate, validate, simulate } from "./attendance";
+const calc = (
+  attended: number,
+  total: number,
+  target = 75,
+  remaining?: number,
+) => calculate({ attended, total, target, remaining })!;
+describe("attendance boundaries", () => {
+  it("passes exactly at target", () => {
+    expect(calc(3, 4).passing).toBe(true);
+    expect(calc(3, 4).canMiss).toBe(0);
+  });
+  it("recovers from just below", () =>
+    expect(calc(74, 100).mustAttend).toBe(4));
+  it("handles zero attended and all attended", () => {
+    expect(calc(0, 10).mustAttend).toBe(30);
+    expect(calc(10, 10).canMiss).toBe(3);
+  });
+  it("handles no remaining classes", () => {
+    expect(calc(3, 4, 75, 0).maxMiss).toBe(0);
+    expect(calc(3, 4, 75, 0).bestFinal).toBe(75);
+  });
+  it("reports unreachable targets", () => {
+    expect(calc(1, 10, 75, 2).reachable).toBe(false);
+    expect(calc(1, 10, 75, 2).bestFinal).toBe(25);
+  });
+  it("handles 100 percent without division by zero", () => {
+    expect(calc(9, 10, 100).mustAttend).toBeNull();
+    expect(calc(10, 10, 100).canMiss).toBe(0);
+  });
+  it("calculates semester limits exactly", () => {
+    expect(calc(30, 40, 75, 20).maxMiss).toBe(5);
+    expect(calc(30, 40, 75, 20).reachable).toBe(true);
+  });
+  it("does not display a percentage before classes begin", () =>
+    expect(calc(0, 0).percent).toBeNull());
+  it("validates bad inputs", () => {
+    for (const v of [
+      { attended: 2, total: 1, target: 75 },
+      { attended: -1, total: 1, target: 75 },
+      { attended: 0, total: 1, target: 0 },
+      { attended: 0, total: 1, target: 101 },
+      { attended: 0.5, total: 1, target: 75 },
+    ])
+      expect(validate(v).length).toBeGreaterThan(0);
+  });
+  it("simulates attending and missing", () =>
+    expect(simulate({ attended: 3, total: 4, target: 75 }, 1, 1)).toBeCloseTo(
+      66.6667,
+    ));
+});
