@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { calculate, validate, simulate } from "./attendance";
+import { calculate, validate, simulate, semesterScenarios } from "./attendance";
 const calc = (
   attended: number,
   total: number,
@@ -49,4 +49,11 @@ describe("attendance boundaries", () => {
     expect(simulate({ attended: 3, total: 4, target: 75 }, 1, 1)).toBeCloseTo(
       66.6667,
     ));
+  it("compares the semester boundary without rounding it away", () => {
+    expect(semesterScenarios({ attended: 30, total: 40, target: 75, remaining: 20 })).toEqual([
+      { missed: 0, percent: 83.33333333333333, withinRemaining: true },
+      { missed: 5, percent: 75, withinRemaining: true },
+      { missed: 6, percent: 73.33333333333333, withinRemaining: true },
+    ]);
+  });
 });

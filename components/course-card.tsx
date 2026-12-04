@@ -11,7 +11,7 @@ import {
   FlaskConical,
   ChevronDown,
 } from "lucide-react";
-import { calculate, percentage, simulate } from "@/lib/attendance";
+import { calculate, semesterScenarios, simulate } from "@/lib/attendance";
 import type { Course } from "@/lib/storage";
 const fmt = (n: number | null) => (n === null ? "—" : n.toFixed(1) + "%");
 export default function CourseCard({
@@ -33,6 +33,7 @@ export default function CourseCard({
   const reduced = useReducedMotion();
   const p = course.target ?? target;
   const result = calculate({ ...course, target: p });
+  const scenarios = semesterScenarios({ ...course, target: p });
   if (!result) return null;
   const count =
     course.remaining !== undefined
@@ -137,23 +138,21 @@ export default function CourseCard({
         </p>
       </div>
       {course.remaining !== undefined && (
-        <div className="comparison">
-          {[0, result.maxMiss ?? 0, (result.maxMiss ?? 0) + 1].map((n, i) => (
-            <div key={i}>
+        <div className="comparison" aria-label="End-of-semester comparisons">
+          {scenarios?.map((scenario, i) => (
+            <div key={`${scenario.missed}-${i}`}>
               <span>
-                Miss {n}
-                {n > course.remaining! ? " · N/A" : ""}
+                {i === 0
+                  ? "Perfect finish"
+                  : i === 1
+                    ? "At your limit"
+                    : "One past limit"}
               </span>
-              <strong>
-                {n > course.remaining!
-                  ? "—"
-                  : fmt(
-                      percentage(
-                        course.attended + course.remaining! - n,
-                        course.total + course.remaining!,
-                      ),
-                    )}
-              </strong>
+              <strong>{fmt(scenario.percent)}</strong>
+              <small>
+                Miss {scenario.missed}
+                {!scenario.withinRemaining ? " · unavailable" : ""}
+              </small>
             </div>
           ))}
         </div>

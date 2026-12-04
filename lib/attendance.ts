@@ -5,6 +5,12 @@ export interface Attendance {
   target: number;
 }
 export type Status = "Safe" | "Borderline" | "Danger";
+
+export interface SemesterScenario {
+  missed: number;
+  percent: number | null;
+  withinRemaining: boolean;
+}
 export function validate(v: Attendance): string[] {
   const errors: string[] = [];
   if (
@@ -71,4 +77,27 @@ export function simulate(
   )
     return null;
   return percentage(v.attended + attend, v.total + attend + miss);
+}
+
+/**
+ * Compare the three useful end-of-semester outcomes without rounding before
+ * the calculation. The UI can use this directly, which keeps the attendance
+ * rules in one pure, testable module.
+ */
+export function semesterScenarios(v: Attendance): SemesterScenario[] | null {
+  const result = calculate(v);
+  if (!result || v.remaining === undefined || result.maxMiss === null)
+    return null;
+
+  return [0, result.maxMiss, result.maxMiss + 1].map((missed) => ({
+    missed,
+    withinRemaining: missed <= v.remaining!,
+    percent:
+      missed > v.remaining!
+        ? null
+        : percentage(
+            v.attended + v.remaining! - missed,
+            v.total + v.remaining!,
+          ),
+  }));
 }

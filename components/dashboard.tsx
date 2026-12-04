@@ -39,7 +39,8 @@ function PlannerDashboard() {
       null,
     ),
     [storageError, setStorageError] = useState(false),
-    [filter, setFilter] = useState("All courses");
+    [filter, setFilter] = useState("All courses"),
+    [targetInput, setTargetInput] = useState(String(load().target));
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
@@ -68,6 +69,11 @@ function PlannerDashboard() {
         (a.target ?? planner.target) -
         ((b.attended / b.total) * 100 - (b.target ?? planner.target)),
     )[0];
+  const targetError =
+    targetInput === "" ||
+    !Number.isInteger(Number(targetInput)) ||
+    Number(targetInput) < 1 ||
+    Number(targetInput) > 100;
   function remove(c: Course) {
     const index = courses.findIndex((v) => v.id === c.id);
     setPlanner((v) => ({
@@ -191,20 +197,32 @@ function PlannerDashboard() {
                 <div>
                   <input
                     aria-label="Global attendance target"
+                    aria-describedby="global-target-help"
+                    aria-invalid={targetError}
                     type="number"
                     min="1"
                     max="100"
-                    value={planner.target}
+                    value={targetInput}
                     onChange={(e) => {
-                      const n = Number(e.target.value);
-                      if (Number.isInteger(n) && n >= 1 && n <= 100)
+                      const value = e.target.value;
+                      setTargetInput(value);
+                      const n = Number(value);
+                      if (value !== "" && Number.isInteger(n) && n >= 1 && n <= 100)
                         setPlanner((v) => ({ ...v, target: n }));
                     }}
                   />
                   <span>%</span>
                 </div>
+                <span id="global-target-help" className="sr-only">
+                  Choose a whole percentage between 1 and 100.
+                </span>
               </label>
             </div>
+            {targetError && (
+              <p className="global-target-error" role="alert">
+                Enter a whole target from 1–100%. Your saved target is still {planner.target}%.
+              </p>
+            )}
             <div className="filter-bar">
               <div className="filters">
                 {["All courses", "Needs attention"].map((f) => (
