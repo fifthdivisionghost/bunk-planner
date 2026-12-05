@@ -29,6 +29,7 @@ export default function CourseForm({
     const c: Course = {
       id: course?.id ?? crypto.randomUUID(),
       name: String(data.get("name")).trim(),
+      code: String(data.get("code")).trim().toUpperCase() || undefined,
       attended: Number(data.get("attended")),
       total: Number(data.get("total")),
       remaining: remaining === "" ? undefined : Number(remaining),
@@ -72,6 +73,16 @@ export default function CourseForm({
             required
             maxLength={80}
             autoFocus
+          />
+        </label>
+        <label>
+          Course code <span>Optional</span>
+          <input
+            name="code"
+            placeholder="e.g. ZAICS01"
+            defaultValue={course?.code}
+            maxLength={24}
+            autoCapitalize="characters"
           />
         </label>
         <div className="form-row">

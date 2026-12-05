@@ -2,6 +2,8 @@ import { validate } from "./attendance";
 export interface Course {
   id: string;
   name: string;
+  /** Optional school-facing subject code, e.g. ZAICS01. */
+  code?: string;
   attended: number;
   total: number;
   remaining?: number;
@@ -35,6 +37,8 @@ export function load(): Planner {
         typeof x.id === "string" &&
         typeof x.name === "string" &&
         x.name.trim().length > 0 &&
+        (x.code === undefined ||
+          (typeof x.code === "string" && x.code.trim().length <= 24)) &&
         validate({ ...x, target: x.target ?? target }).length === 0
       );
     });
