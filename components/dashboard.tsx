@@ -2,19 +2,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { MotionConfig } from "framer-motion";
-import {
-  Asterisk,
-  ArrowUpRight,
-  Plus,
-  Command,
-  ShieldCheck,
-  TriangleAlert,
-  BookOpen,
-  ArrowDownRight,
-  LockKeyhole,
-  Check,
-  X,
-} from "lucide-react";
+import { Plus, BookOpen, Check, X } from "lucide-react";
 import { calculate, percentage } from "@/lib/attendance";
 import { load, save, type Course, type Planner } from "@/lib/storage";
 import CourseCard from "./course-card";
@@ -105,46 +93,33 @@ function PlannerDashboard() {
       <div className="app-shell">
         <header className="nav">
           <Link className="brand" href="/" aria-label="Bunk Planner home">
-            <span className="brand-icon">
-              <Command size={21} />
-            </span>
             bunk<span className="brand-muted">planner</span>
-            <span className="beta">BETA</span>
           </Link>
           <div className="nav-right">
             <span className="local-badge">
               <span /> Saved on this device
             </span>
-            <div className="avatar" aria-label="Personal workspace">
-              You
-            </div>
           </div>
         </header>
         <main>
           <section className="hero">
             <div>
-              <div className="eyebrow hero-eyebrow">
-                <span /> LESS GUESSWORK. MORE FREEDOM.
-              </div>
               <h1>
                 Make room for <span>life.</span>
               </h1>
               <p>Know where you stand. Plan when you don’t have to.</p>
             </div>
             <button className="primary" onClick={() => setEditing(null)}>
-              <Plus size={18} /> Add course
+              <Plus size={18} aria-hidden="true" /> Add course
             </button>
           </section>
           <section className="summary-grid" aria-label="Attendance overview">
             <div className="summary primary-summary">
               <div className="summary-label">
                 <span>Overall attendance</span>
-                <span className="metric-icon">
-                  <ArrowUpRight size={19} />
-                </span>
               </div>
               <div className="summary-number">
-                {overall === null ? "—" : overall.toFixed(1)}
+                {overall === null ? "n/a" : overall.toFixed(1)}
                 <span>%</span>
               </div>
               <p>
@@ -156,8 +131,7 @@ function PlannerDashboard() {
             </div>
             <div className="summary">
               <div className="summary-label">
-                <span>Needs your attention</span>
-                <TriangleAlert size={18} />
+                <span>Below target</span>
               </div>
               <div className="summary-number">
                 {String(danger.length).padStart(2, "0")}
@@ -167,25 +141,24 @@ function PlannerDashboard() {
               </div>
               <p>
                 {danger.length
-                  ? "A few classes can make a difference."
-                  : "You’re in a good place. Keep it up."}
+                  ? "Attend more classes to get back to target."
+                  : "Every course is at or above target."}
               </p>
             </div>
             <div className="summary">
               <div className="summary-label">
-                <span>Keep an eye on</span>
-                <ArrowDownRight size={19} />
+                <span>Closest to the line</span>
               </div>
               <div className="risk-name">{risk?.name ?? "A clean slate"}</div>
               <p>
                 {risk
                   ? `${((risk.attended / risk.total) * 100).toFixed(1)}% attendance · ${risk.target ?? planner.target}% target`
-                  : "Add your first course to get started."}
+                  : "Add a course to see where you stand."}
               </p>
               <span className="small-note">
                 {risk
-                  ? "Your closest course to the edge"
-                  : "A little planning goes a long way"}
+                  ? "Smallest margin to target"
+                  : "Nothing to compare yet"}
               </span>
             </div>
           </section>
@@ -196,8 +169,7 @@ function PlannerDashboard() {
                   Your courses{" "}
                   <span>{String(courses.length).padStart(2, "0")}</span>
                 </h2>
-                <p>A little perspective for every class.</p>
-              </div>
+                  </div>
               <label className="global-target">
                 Global target{" "}
                 <div>
@@ -231,39 +203,35 @@ function PlannerDashboard() {
             )}
             <div className="filter-bar">
               <div className="filters">
-                {["All courses", "Needs attention"].map((f) => (
+                {["All courses", "Below target"].map((f) => (
                   <button
                     key={f}
                     className={filter === f ? "active" : ""}
                     onClick={() => setFilter(f)}
                   >
                     {f}
-                    {f === "Needs attention" && danger.length > 0 && (
+                    {f === "Below target" && danger.length > 0 && (
                       <span>{danger.length}</span>
                     )}
                   </button>
                 ))}
               </div>
-              <span className="filter-note">
-                <ShieldCheck size={14} /> A little clarity goes a long way
-              </span>
             </div>
             {courses.length === 0 ? (
               <div className="empty">
                 <span className="empty-icon">
-                  <BookOpen size={28} />
+                  <BookOpen size={26} aria-hidden="true" />
                 </span>
-                <h3>Your semester starts here.</h3>
+                <h3>No courses yet</h3>
                 <p>
-                  Add a course. Find your balance between showing up
-                  <br className="desktop-break" /> and taking a little time for
-                  yourself.
+                  Add a course with your attended and total classes to see how
+                  many you can still miss.
                 </p>
                 <button className="primary" onClick={() => setEditing(null)}>
-                  Add your first course <ArrowUpRight size={17} />
+                  Add your first course
                 </button>
                 <span className="empty-footnote">
-                  No accounts. No spreadsheets. Just clarity.
+                  Everything stays in this browser. No account needed.
                 </span>
               </div>
             ) : (
@@ -281,17 +249,17 @@ function PlannerDashboard() {
                 {filter === "All courses" ? (
                   <button className="add-card" onClick={() => setEditing(null)}>
                     <span>
-                      <Plus size={24} />
+                      <Plus size={24} aria-hidden="true" />
                     </span>
-                    <strong>One more course?</strong>
-                    <p>Let’s make a little room for it.</p>
+                    <strong>Add a course</strong>
+                    <p>Track another subject.</p>
                   </button>
                 ) : (
                   danger.length === 0 && (
                     <div className="filter-empty">
-                      <Check size={24} />
-                      <h3>All clear.</h3>
-                      <p>None of your courses are below target.</p>
+                      <Check size={24} aria-hidden="true" />
+                      <h3>Nothing below target</h3>
+                      <p>Every course is at or above its target.</p>
                     </div>
                   )
                 )}
@@ -299,25 +267,16 @@ function PlannerDashboard() {
             )}
           </section>
           <aside className="bottom-note">
-            <span className="note-icon">
-              <BookOpen size={18} />
-            </span>
             <p>
-              <strong>Attendance is a balance, not a guessing game.</strong>
-              <br />
-              Your numbers are a guide. Your institution’s rules always come
-              first.
+              <strong>Check your institution’s rules</strong>
+              These numbers are a guide. Your institution’s attendance policy
+              decides what counts.
             </p>
-            <span className="note-spark"><Asterisk size={30} /></span>
           </aside>
         </main>
         <footer>
-          <span className="footer-brand">
-            bunk planner <span> / </span> Make every class count.
-          </span>
-          <span>
-            <LockKeyhole size={13} /> Private by default. Always.
-          </span>
+          <span>bunk planner</span>
+          <span>Your data is saved only in this browser.</span>
         </footer>
         {editing !== undefined && (
           <CourseForm
@@ -337,7 +296,7 @@ function PlannerDashboard() {
         )}
         {deleted.length > 0 && (
           <div className="toast" role="status">
-            <Check size={16} />
+            <Check size={16} aria-hidden="true" />
             <span>
               {deleted.length > 1
                 ? `${deleted.length} courses removed`
@@ -349,7 +308,7 @@ function PlannerDashboard() {
               aria-label="Dismiss notification"
               onClick={() => setDeleted([])}
             >
-              <X size={16} />
+              <X size={16} aria-hidden="true" />
             </button>
           </div>
         )}

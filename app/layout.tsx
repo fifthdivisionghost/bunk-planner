@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "Bunk Planner — Make room for life",
+  title: "Bunk Planner: attendance planner for students",
   description:
-    "A little clarity for your classes. Plan your attendance, know your limits, and make room for life.",
+    "Enter the classes you attended and held. See how many you can still miss and stay above your attendance target.",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

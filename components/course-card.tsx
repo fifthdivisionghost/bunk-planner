@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { calculate, semesterScenarios, simulate } from "@/lib/attendance";
 import type { Course } from "@/lib/storage";
-const fmt = (n: number | null) => (n === null ? "—" : n.toFixed(1) + "%");
+const fmt = (n: number | null) => (n === null ? "n/a" : n.toFixed(1) + "%");
 export default function CourseCard({
   course,
   target,
@@ -52,29 +52,25 @@ export default function CourseCard({
   return (
     <motion.article
       className="course-card"
-      initial={reduced ? false : { opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05 }}
-      whileHover={reduced ? undefined : { y: -2 }}
+      initial={reduced ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3, delay: Math.min(index, 5) * 0.04 }}
     >
       <div className="card-top">
-        <span className="course-index">
-          {String(index + 1).padStart(2, "0")} <span>/ COURSE</span>
-        </span>
         <div className="card-actions">
           <button
             className="icon-btn"
             aria-label={`Edit ${course.name}`}
             onClick={onEdit}
           >
-            <Pencil size={15} />
+            <Pencil size={16} aria-hidden="true" />
           </button>
           <button
             className="icon-btn"
             aria-label={`Delete ${course.name}`}
             onClick={onDelete}
           >
-            <Trash2 size={15} />
+            <Trash2 size={16} aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -82,14 +78,14 @@ export default function CourseCard({
       {course.code && <p className="course-code">{course.code}</p>}
       <div className="attendance-row">
         <div className="percentage">
-          {result.percent === null ? "—" : result.percent.toFixed(1)}
+          {result.percent === null ? "n/a" : result.percent.toFixed(1)}
           <span>%</span>
         </div>
         <span className={`status ${result.status.toLowerCase()}`}>
           {result.status === "Safe" ? (
-            <Check size={13} />
+            <Check size={14} aria-hidden="true" />
           ) : (
-            <TriangleAlert size={13} />
+            <TriangleAlert size={14} aria-hidden="true" />
           )}{" "}
           {result.status}
         </span>
@@ -118,13 +114,14 @@ export default function CourseCard({
       </div>
       <div className="card-headline">
         <span className="eyebrow">
-          {!result.passing && course.remaining === undefined
-            ? "LET’S GET YOU BACK ON TRACK"
-            : "YOUR BREATHING ROOM"}
+          {!result.reachable
+            ? "Your target"
+            : !result.passing && course.remaining === undefined
+              ? "To get back on track"
+              : "Room to miss"}
         </span>
         <h4>
           {headline}
-          <span>.</span>
         </h4>
         <p>
           {!result.reachable
@@ -135,7 +132,7 @@ export default function CourseCard({
                 ? "Before the semester ends, at your current target."
                 : result.passing
                   ? "And still stay on the right side of your target."
-                  : "Consecutively, to get back to your target."}
+                  : "Attend them in a row to get back to your target."}
         </p>
       </div>
       {course.remaining !== undefined && (
@@ -164,9 +161,10 @@ export default function CourseCard({
         onClick={() => setOpen(!open)}
       >
         <span>
-          <FlaskConical size={15} /> Explore a what-if
+          <FlaskConical size={16} aria-hidden="true" /> Try a what-if
         </span>
         <ChevronDown
+          aria-hidden="true"
           size={16}
           style={{ transform: open ? "rotate(180deg)" : undefined }}
         />
@@ -185,7 +183,7 @@ export default function CourseCard({
                   disabled={s.n === 0}
                   onClick={() => s.set(Math.max(0, s.n - 1))}
                 >
-                  <Minus size={14} />
+                  <Minus size={14} aria-hidden="true" />
                 </button>
                 <output>{s.n}</output>
                 <button
@@ -193,7 +191,7 @@ export default function CourseCard({
                   disabled={s.n >= 1000000}
                   onClick={() => s.set(s.n + 1)}
                 >
-                  <Plus size={14} />
+                  <Plus size={14} aria-hidden="true" />
                 </button>
               </div>
             </div>

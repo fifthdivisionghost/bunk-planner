@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { X, ArrowUpRight } from "lucide-react";
+import { X } from "lucide-react";
 import type { Course } from "@/lib/storage";
 import { validate, validCode, MAX_CODE_LENGTH } from "@/lib/attendance";
 export default function CourseForm({
@@ -54,8 +54,7 @@ export default function CourseForm({
       <form onSubmit={submit}>
         <div className="form-heading">
           <div>
-            <p className="eyebrow">YOUR SEMESTER, YOUR WAY</p>
-            <h2 id="form-title">{course ? "Edit course" : "A new course."}</h2>
+            <h2 id="form-title">{course ? "Edit course" : "Add a course"}</h2>
           </div>
           <button
             type="button"
@@ -63,14 +62,14 @@ export default function CourseForm({
             aria-label="Close"
             onClick={onClose}
           >
-            <X size={20} />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
         <label>
           Course name
           <input
             name="name"
-            placeholder="e.g. Design thinking"
+            placeholder="Course name"
             defaultValue={course?.name}
             required
             maxLength={80}
@@ -152,7 +151,6 @@ export default function CourseForm({
         )}
         <button className="primary full" type="submit">
           {course ? "Save changes" : "Add course"}
-          <ArrowUpRight size={18} />
         </button>
       </form>
     </dialog>
