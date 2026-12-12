@@ -33,14 +33,13 @@ export default function Dashboard() {
   );
 }
 function PlannerDashboard() {
-  const [planner, setPlanner] = useState<Planner>(load),
+  const [initial] = useState<Planner>(load);
+  const [planner, setPlanner] = useState<Planner>(initial),
     [editing, setEditing] = useState<Course | null | undefined>(undefined),
-    [deleted, setDeleted] = useState<{ course: Course; index: number } | null>(
-      null,
-    ),
+    [deleted, setDeleted] = useState<{ course: Course; index: number }[]>([]),
     [storageError, setStorageError] = useState(false),
     [filter, setFilter] = useState("All courses"),
-    [targetInput, setTargetInput] = useState(String(load().target));
+    [targetInput, setTargetInput] = useState(String(initial.target));
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
@@ -48,7 +47,12 @@ function PlannerDashboard() {
     },
     [],
   );
+  const firstSave = useRef(true);
   useEffect(() => {
+    if (firstSave.current) {
+      firstSave.current = false;
+      return;
+    }
     const success = save(planner);
     queueMicrotask(() => setStorageError(!success));
   }, [planner]);
@@ -80,19 +84,21 @@ function PlannerDashboard() {
       ...v,
       courses: v.courses.filter((x) => x.id !== c.id),
     }));
-    setDeleted({ course: c, index });
+    setDeleted((d) => [...d, { course: c, index }]);
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setDeleted(null), 6000);
+    timer.current = setTimeout(() => setDeleted([]), 6000);
   }
   function undo() {
-    if (!deleted) return;
+    const last = deleted[deleted.length - 1];
+    if (!last) return;
     setPlanner((v) => {
       const list = [...v.courses];
-      list.splice(deleted.index, 0, deleted.course);
+      list.splice(Math.min(last.index, list.length), 0, last.course);
       return { ...v, courses: list };
     });
-    setDeleted(null);
+    setDeleted((d) => d.slice(0, -1));
     if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setDeleted([]), 6000);
   }
   return (
     <MotionConfig reducedMotion="user">
@@ -329,15 +335,19 @@ function PlannerDashboard() {
             }}
           />
         )}
-        {deleted && (
+        {deleted.length > 0 && (
           <div className="toast" role="status">
             <Check size={16} />
-            <span>Course removed</span>
+            <span>
+              {deleted.length > 1
+                ? `${deleted.length} courses removed`
+                : "Course removed"}
+            </span>
             <button onClick={undo}>Undo</button>
             <button
               className="icon-btn"
               aria-label="Dismiss notification"
-              onClick={() => setDeleted(null)}
+              onClick={() => setDeleted([])}
             >
               <X size={16} />
             </button>

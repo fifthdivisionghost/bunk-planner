@@ -79,6 +79,7 @@ export default function CourseCard({
         </div>
       </div>
       <h3>{course.name}</h3>
+      {course.code && <p className="course-code">{course.code}</p>}
       <div className="attendance-row">
         <div className="percentage">
           {result.percent === null ? "—" : result.percent.toFixed(1)}
@@ -111,7 +112,7 @@ export default function CourseCard({
       </div>
       <div className="progress-labels">
         <span>
-          {course.attended} of {course.total} attended
+          Attended {course.attended} / {course.total}
         </span>
         <span>Target {p}%</span>
       </div>

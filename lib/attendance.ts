@@ -27,6 +27,13 @@ export function validate(v: Attendance): string[] {
     errors.push("Target must be a whole percentage from 1 to 100.");
   return errors;
 }
+export const MAX_CODE_LENGTH = 24;
+export function validCode(code: unknown): boolean {
+  return (
+    code === undefined ||
+    (typeof code === "string" && code.trim().length <= MAX_CODE_LENGTH)
+  );
+}
 export function percentage(a: number, t: number): number | null {
   return t > 0 ? (a * 100) / t : null;
 }

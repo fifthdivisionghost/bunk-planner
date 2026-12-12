@@ -1,7 +1,8 @@
-import { validate } from "./attendance";
+import { validate, validCode } from "./attendance";
 export interface Course {
   id: string;
   name: string;
+  code?: string;
   attended: number;
   total: number;
   remaining?: number;
@@ -35,6 +36,7 @@ export function load(): Planner {
         typeof x.id === "string" &&
         typeof x.name === "string" &&
         x.name.trim().length > 0 &&
+        validCode(x.code) &&
         validate({ ...x, target: x.target ?? target }).length === 0
       );
     });

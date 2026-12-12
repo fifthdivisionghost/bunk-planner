@@ -25,4 +25,4 @@ All calculations live in `lib/attendance.ts`. Target `P` is an integer percent, 
 
 The dashboard weights overall attendance by held classes. Most at-risk means the smallest percentage-point margin relative to each course’s effective target. Per-course targets override the global default; blank targets inherit it. Course form input is isolated from persistence so future imports can prefill the same form.
 
-Courses can be edited or deleted with a six-second undo. Native dialogs support keyboard focus trapping and Escape. Animations respect reduced-motion preferences. Clearing browser storage removes your planner.
+Courses can include an optional course code, making it easy to match a school portal's subject records. They can be edited or deleted with a six-second undo. Native dialogs support keyboard focus trapping and Escape. Animations respect reduced-motion preferences. Clearing browser storage removes your planner.

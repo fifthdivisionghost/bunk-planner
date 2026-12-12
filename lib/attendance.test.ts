@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { calculate, validate, simulate, semesterScenarios } from "./attendance";
+import { calculate, validCode, validate, simulate, semesterScenarios } from "./attendance";
 const calc = (
   attended: number,
   total: number,
@@ -55,5 +55,16 @@ describe("attendance boundaries", () => {
       { missed: 5, percent: 75, withinRemaining: true },
       { missed: 6, percent: 73.33333333333333, withinRemaining: true },
     ]);
+  });
+});
+describe("course code", () => {
+  it("accepts missing, short and 24-char codes", () => {
+    expect(validCode(undefined)).toBe(true);
+    expect(validCode("ZAICS01")).toBe(true);
+    expect(validCode("A".repeat(24))).toBe(true);
+  });
+  it("rejects long or non-string codes", () => {
+    expect(validCode("A".repeat(25))).toBe(false);
+    expect(validCode(5)).toBe(false);
   });
 });

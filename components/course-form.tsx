@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { X, ArrowUpRight } from "lucide-react";
 import type { Course } from "@/lib/storage";
-import { validate } from "@/lib/attendance";
+import { validate, validCode, MAX_CODE_LENGTH } from "@/lib/attendance";
 export default function CourseForm({
   course,
   target,
@@ -29,12 +29,15 @@ export default function CourseForm({
     const c: Course = {
       id: course?.id ?? crypto.randomUUID(),
       name: String(data.get("name")).trim(),
+      code: String(data.get("code")).trim().toUpperCase() || undefined,
       attended: Number(data.get("attended")),
       total: Number(data.get("total")),
       remaining: remaining === "" ? undefined : Number(remaining),
       target: custom === "" ? undefined : Number(custom),
     };
     const errors = validate({ ...c, target: c.target ?? target });
+    if (!validCode(c.code))
+      errors.push(`Course code must be ${MAX_CODE_LENGTH} characters or fewer.`);
     if (!c.name) errors.push("Give your course a name.");
     setError(errors);
     if (!errors.length) onSave(c);
@@ -72,6 +75,16 @@ export default function CourseForm({
             required
             maxLength={80}
             autoFocus
+          />
+        </label>
+        <label>
+          Course code <span>Optional</span>
+          <input
+            name="code"
+            placeholder="e.g. ZAICS01"
+            defaultValue={course?.code}
+            maxLength={MAX_CODE_LENGTH}
+            autoCapitalize="characters"
           />
         </label>
         <div className="form-row">
