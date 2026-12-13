@@ -1,19 +1,13 @@
 "use client";
-import { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import {
-  Check,
-  TriangleAlert,
-  Minus,
-  Plus,
-  Pencil,
-  Trash2,
-  FlaskConical,
-  ChevronDown,
-} from "lucide-react";
+import { useState, type CSSProperties } from "react";
 import { calculate, semesterScenarios, simulate } from "@/lib/attendance";
 import type { Course } from "@/lib/storage";
 const fmt = (n: number | null) => (n === null ? "n/a" : n.toFixed(1) + "%");
+const STATUS_LABEL = {
+  Safe: "On track",
+  Borderline: "Close to the limit",
+  Danger: "Below target",
+} as const;
 export default function CourseCard({
   course,
   target,
@@ -30,7 +24,6 @@ export default function CourseCard({
   const [open, setOpen] = useState(false),
     [attend, setAttend] = useState(0),
     [miss, setMiss] = useState(0);
-  const reduced = useReducedMotion();
   const p = course.target ?? target;
   const result = calculate({ ...course, target: p });
   const scenarios = semesterScenarios({ ...course, target: p });
@@ -49,45 +42,42 @@ export default function CourseCard({
           ? "A fresh start needed"
           : `Attend ${count} more ${count === 1 ? "class" : "classes"}`
         : `You can miss ${count} ${course.remaining !== undefined ? "of " + course.remaining : "more"} ${count === 1 ? "class" : "classes"}`;
+  const tone = result.status.toLowerCase();
   return (
-    <motion.article
+    <article
       className="course-card"
-      initial={reduced ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3, delay: Math.min(index, 5) * 0.04 }}
+      style={{ "--i": Math.min(index, 5) } as CSSProperties}
     >
       <div className="card-top">
+        <div>
+          <h3>{course.name}</h3>
+          {course.code && <p className="course-code">{course.code}</p>}
+        </div>
         <div className="card-actions">
           <button
-            className="icon-btn"
+            className="text-btn"
             aria-label={`Edit ${course.name}`}
             onClick={onEdit}
           >
-            <Pencil size={16} aria-hidden="true" />
+            Edit
           </button>
           <button
-            className="icon-btn"
+            className="text-btn"
             aria-label={`Delete ${course.name}`}
             onClick={onDelete}
           >
-            <Trash2 size={16} aria-hidden="true" />
+            Delete
           </button>
         </div>
       </div>
-      <h3>{course.name}</h3>
-      {course.code && <p className="course-code">{course.code}</p>}
       <div className="attendance-row">
         <div className="percentage">
           {result.percent === null ? "n/a" : result.percent.toFixed(1)}
           <span>%</span>
         </div>
-        <span className={`status ${result.status.toLowerCase()}`}>
-          {result.status === "Safe" ? (
-            <Check size={14} aria-hidden="true" />
-          ) : (
-            <TriangleAlert size={14} aria-hidden="true" />
-          )}{" "}
-          {result.status}
+        <span className={`status ${tone}`}>
+          <i aria-hidden="true" />
+          {STATUS_LABEL[result.status]}
         </span>
       </div>
       <div
@@ -98,12 +88,7 @@ export default function CourseCard({
         aria-valuemin={0}
         aria-valuemax={100}
       >
-        <motion.div
-          className={result.status.toLowerCase()}
-          initial={{ width: 0 }}
-          animate={{ width: `${result.percent ?? 0}%` }}
-          transition={{ duration: reduced ? 0 : 0.8 }}
-        />
+        <div className={tone} style={{ width: `${result.percent ?? 0}%` }} />
         <i style={{ left: `${Math.min(p, 99.5)}%` }} />
       </div>
       <div className="progress-labels">
@@ -120,9 +105,7 @@ export default function CourseCard({
               ? "To get back on track"
               : "Room to miss"}
         </span>
-        <h4>
-          {headline}
-        </h4>
+        <h4>{headline}</h4>
         <p>
           {!result.reachable
             ? `Even with perfect attendance, your best final result is ${fmt(result.bestFinal)}.`
@@ -160,14 +143,8 @@ export default function CourseCard({
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        <span>
-          <FlaskConical size={16} aria-hidden="true" /> Try a what-if
-        </span>
-        <ChevronDown
-          aria-hidden="true"
-          size={16}
-          style={{ transform: open ? "rotate(180deg)" : undefined }}
-        />
+        Try a what-if
+        <span className="caret" aria-hidden="true" />
       </button>
       {open && (
         <div className="what-if">
@@ -183,7 +160,7 @@ export default function CourseCard({
                   disabled={s.n === 0}
                   onClick={() => s.set(Math.max(0, s.n - 1))}
                 >
-                  <Minus size={14} aria-hidden="true" />
+                  <span aria-hidden="true">−</span>
                 </button>
                 <output>{s.n}</output>
                 <button
@@ -191,7 +168,7 @@ export default function CourseCard({
                   disabled={s.n >= 1000000}
                   onClick={() => s.set(s.n + 1)}
                 >
-                  <Plus size={14} aria-hidden="true" />
+                  <span aria-hidden="true">+</span>
                 </button>
               </div>
             </div>
@@ -213,6 +190,6 @@ export default function CourseCard({
           </button>
         </div>
       )}
-    </motion.article>
+    </article>
   );
 }

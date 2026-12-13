@@ -1,8 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { MotionConfig } from "framer-motion";
-import { Plus, BookOpen, Check, X } from "lucide-react";
 import { calculate, percentage } from "@/lib/attendance";
 import { load, save, type Course, type Planner } from "@/lib/storage";
 import CourseCard from "./course-card";
@@ -89,28 +87,28 @@ function PlannerDashboard() {
     timer.current = setTimeout(() => setDeleted([]), 6000);
   }
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <div className="app-shell">
         <header className="nav">
           <Link className="brand" href="/" aria-label="Bunk Planner home">
             bunk<span className="brand-muted">planner</span>
           </Link>
           <div className="nav-right">
-            <span className="local-badge">
-              <span /> Saved on this device
-            </span>
+            <span className="local-badge">Saved on this device</span>
           </div>
         </header>
         <main>
           <section className="hero">
             <div>
-              <h1>
-                Make room for <span>life.</span>
-              </h1>
-              <p>Know where you stand. Plan when you don’t have to.</p>
+              <h1>How many classes can you still miss?</h1>
+              <p>
+                Enter the classes you attended and the classes held for each
+                course. Bunk Planner shows how many you can skip and still
+                reach your target.
+              </p>
             </div>
             <button className="primary" onClick={() => setEditing(null)}>
-              <Plus size={18} aria-hidden="true" /> Add course
+              Add course
             </button>
           </section>
           <section className="summary-grid" aria-label="Attendance overview">
@@ -219,9 +217,6 @@ function PlannerDashboard() {
             </div>
             {courses.length === 0 ? (
               <div className="empty">
-                <span className="empty-icon">
-                  <BookOpen size={26} aria-hidden="true" />
-                </span>
                 <h3>No courses yet</h3>
                 <p>
                   Add a course with your attended and total classes to see how
@@ -248,16 +243,13 @@ function PlannerDashboard() {
                 ))}
                 {filter === "All courses" ? (
                   <button className="add-card" onClick={() => setEditing(null)}>
-                    <span>
-                      <Plus size={24} aria-hidden="true" />
-                    </span>
+                    <span aria-hidden="true">+</span>
                     <strong>Add a course</strong>
                     <p>Track another subject.</p>
                   </button>
                 ) : (
                   danger.length === 0 && (
                     <div className="filter-empty">
-                      <Check size={24} aria-hidden="true" />
                       <h3>Nothing below target</h3>
                       <p>Every course is at or above its target.</p>
                     </div>
@@ -268,7 +260,6 @@ function PlannerDashboard() {
           </section>
           <aside className="bottom-note">
             <p>
-              <strong>Check your institution’s rules</strong>
               These numbers are a guide. Your institution’s attendance policy
               decides what counts.
             </p>
@@ -296,7 +287,6 @@ function PlannerDashboard() {
         )}
         {deleted.length > 0 && (
           <div className="toast" role="status">
-            <Check size={16} aria-hidden="true" />
             <span>
               {deleted.length > 1
                 ? `${deleted.length} courses removed`
@@ -308,7 +298,7 @@ function PlannerDashboard() {
               aria-label="Dismiss notification"
               onClick={() => setDeleted([])}
             >
-              <X size={16} aria-hidden="true" />
+              <span aria-hidden="true">×</span>
             </button>
           </div>
         )}
@@ -319,6 +309,6 @@ function PlannerDashboard() {
           </div>
         )}
       </div>
-    </MotionConfig>
+    </>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
+import "@fontsource-variable/newsreader/opsz.css";
 import "./globals.css";
 export const metadata: Metadata = {
   title: "Bunk Planner: attendance planner for students",

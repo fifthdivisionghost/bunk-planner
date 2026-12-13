@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
 import type { Course } from "@/lib/storage";
 import { validate, validCode, MAX_CODE_LENGTH } from "@/lib/attendance";
 export default function CourseForm({
@@ -19,6 +18,7 @@ export default function CourseForm({
   useEffect(() => {
     const d = ref.current;
     d?.showModal();
+    d?.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
     return () => d?.close();
   }, []);
   function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -62,7 +62,7 @@ export default function CourseForm({
             aria-label="Close"
             onClick={onClose}
           >
-            <X size={20} aria-hidden="true" />
+            <span aria-hidden="true">×</span>
           </button>
         </div>
         <label>
