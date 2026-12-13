@@ -4,6 +4,11 @@ An attendance planner for students. Enter the classes you attended and the class
 
 **Live site:** https://bunk-planner-seven.vercel.app
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
+  <img src="docs/screenshot-light.png" alt="The Bunk Planner dashboard with three courses: an overall attendance figure, a summary band, and a card per course showing its status and how many classes can still be missed." width="900">
+</picture>
+
 There are no accounts and no backend. Your courses are saved in your browser's `localStorage` and never leave your device. Clearing site data removes them.
 
 ## What it does
@@ -64,6 +69,7 @@ app/                 Layout, page and global styles
 components/          Dashboard, course card and course form
 lib/attendance.ts    Calculation and validation rules
 lib/storage.ts       Loading and saving to localStorage
+docs/                Screenshots used in this README
 ```
 
 ## Contributing
