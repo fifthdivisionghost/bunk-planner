@@ -1,28 +1,75 @@
 # Bunk Planner
 
-A private, mobile-first attendance planner built with Next.js App Router, strict TypeScript, Tailwind CSS, Framer Motion, and Lucide. No accounts or backend. Data stays in this browser under the versioned `bunk-planner:v1` localStorage key; storage failures are reported without crashing.
+An attendance planner for students. Enter the classes you attended and the classes held for each course, and Bunk Planner shows how many you can still miss and stay above your target.
 
-## Run
+**Live site:** https://bunk-planner-seven.vercel.app
 
-Use Node.js 20.9+ (validated with Node 24) and npm:
+There are no accounts and no backend. Your courses are saved in your browser's `localStorage` and never leave your device. Clearing site data removes them.
+
+## What it does
+
+- Tracks any number of courses, each with an optional course code, attended and held counts, and an optional count of classes remaining.
+- Shows, per course, how many classes you can miss, or how many you must attend in a row to get back to target.
+- Compares end-of-semester outcomes when you know the classes remaining: a perfect finish, missing exactly your limit, and one past it.
+- Lets you try a what-if (attend or miss some more classes) without changing your saved numbers.
+- Supports a global target with a per-course override.
+- Lets you edit or delete a course, with a six-second undo that stacks when you delete several.
+- Follows your system light or dark theme and respects reduced-motion settings.
+
+The numbers are a guide. Your institution's attendance policy decides what counts.
+
+## Run it locally
+
+You need Node.js 20.9 or newer and npm.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Validation: `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`. Start a production build with `npm start`.
+Then open http://localhost:3000.
 
-## Calculations
+| Command             | What it does                       |
+| ------------------- | ---------------------------------- |
+| `npm run dev`       | Start the development server       |
+| `npm run build`     | Create a production build          |
+| `npm start`         | Serve the production build         |
+| `npm test`          | Run the test suite (Vitest)        |
+| `npm run lint`      | Lint with ESLint                   |
+| `npm run typecheck` | Type-check with TypeScript         |
 
-All calculations live in `lib/attendance.ts`. Target `P` is an integer percent, so passing uses `100a >= Pt` without rounded percentages. Counts are validated non-negative integers up to 1,000,000, with `a <= t`. Zero held classes display no percentage.
+## How the numbers are calculated
 
-- Consecutive misses allowed: `floor((100a - Pt) / P)` when passing.
-- Consecutive attendance needed: `ceil((Pt - 100a) / (100 - P))` when below target. A 100% target is unreachable after an absence.
-- With `r` remaining: `floor((100(a+r) - P(t+r)) / 100)`, clamped to `[0,r]`. If attending all remaining classes still falls short, show the best achievable final percentage.
-- Safe means more than two consecutive misses available; Borderline means zero to two; Danger means below target. At zero held classes the status is Borderline until attendance exists.
-- What-if simulations add attended and missed classes to the held total without altering saved counts. Semester comparisons mark scenarios beyond the remaining count unavailable.
+All calculations live in [`lib/attendance.ts`](lib/attendance.ts) as pure functions. With `a` attended, `t` held and a target of `P` percent (a whole number), a course is passing when `100a >= P·t`. The check never uses rounded percentages.
 
-The dashboard weights overall attendance by held classes. Most at-risk means the smallest percentage-point margin relative to each course’s effective target. Per-course targets override the global default; blank targets inherit it. Course form input is isolated from persistence so future imports can prefill the same form.
+- **Classes you can miss** (while passing): `floor((100a − P·t) / P)`.
+- **Classes to attend in a row** (when below target): `ceil((P·t − 100a) / (100 − P))`. A 100% target is unreachable after any absence.
+- **With `r` classes remaining**, the most you can miss is `floor((100(a+r) − P(t+r)) / 100)`, limited to between 0 and `r`. If attending every remaining class still falls short, the card shows the best final percentage you can reach.
+- **Status:** "On track" means you can miss more than two classes in a row, "Close to the limit" means zero to two, and "Below target" means you are under your target. With no classes held yet, the status is "Close to the limit".
+- Counts must be whole numbers from 0 to 1,000,000, and attended cannot exceed held. A course with no held classes shows no percentage.
 
-Courses can include an optional course code, making it easy to match a school portal's subject records. They can be edited or deleted with a six-second undo. Native dialogs support keyboard focus trapping and Escape. Animations respect reduced-motion preferences. Clearing browser storage removes your planner.
+The dashboard weights overall attendance by classes held. "Closest to the line" is the course with the smallest margin over its own target.
+
+## Tech
+
+- [Next.js](https://nextjs.org) (App Router) and React 19, with strict TypeScript
+- Tailwind CSS 4 for the base layer, with hand-written CSS for the design
+- Geist and Newsreader fonts, served locally
+- Vitest and Testing Library for tests
+
+## Project layout
+
+```
+app/                 Layout, page and global styles
+components/          Dashboard, course card and course form
+lib/attendance.ts    Calculation and validation rules
+lib/storage.ts       Loading and saving to localStorage
+```
+
+## Contributing
+
+Issues and pull requests are welcome. Please run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before opening a pull request. They also run in CI.
+
+## License
+
+[MIT](LICENSE)

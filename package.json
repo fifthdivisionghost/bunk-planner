@@ -1,6 +1,28 @@
 {
   "name": "bunk-planner",
   "version": "1.0.0",
+  "description": "An attendance planner for students: see how many classes you can still miss and stay above your target.",
+  "license": "MIT",
+  "author": "Manthan Rajput",
+  "homepage": "https://bunk-planner-seven.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fifthdivisionghost/bunk-planner.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fifthdivisionghost/bunk-planner/issues"
+  },
+  "keywords": [
+    "attendance",
+    "student",
+    "planner",
+    "nextjs",
+    "react",
+    "typescript"
+  ],
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "private": true,
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0",
