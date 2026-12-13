@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { GeistSans } from "geist/font/sans";
-import "@fontsource-variable/newsreader/opsz.css";
+import "@fontsource-variable/ibm-plex-sans/wght.css";
 import "./globals.css";
 export const metadata: Metadata = {
   title: "Bunk Planner: attendance planner for students",
@@ -10,7 +9,7 @@ export const metadata: Metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={GeistSans.className}>{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

@@ -48,10 +48,65 @@ export default function CourseCard({
       className="course-card"
       style={{ "--i": Math.min(index, 5) } as CSSProperties}
     >
-      <div className="card-top">
-        <div>
+      <div className="row-main">
+        <div className="row-name">
           <h3>{course.name}</h3>
           {course.code && <p className="course-code">{course.code}</p>}
+        </div>
+        <div className="percentage">
+          {result.percent === null ? "n/a" : result.percent.toFixed(1)}
+          <span>%</span>
+        </div>
+        <div className="row-meter">
+          <div
+            className="progress"
+            role="progressbar"
+            aria-label={`${course.name} attendance, target ${p}%`}
+            aria-valuenow={result.percent ?? 0}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div
+              className={tone}
+              style={{ width: `${result.percent ?? 0}%` }}
+            />
+            <i style={{ left: `${Math.min(p, 99.5)}%` }} />
+          </div>
+          <div className="progress-labels">
+            <span>
+              Attended {course.attended} / {course.total}
+            </span>
+            <span>Target {p}%</span>
+          </div>
+        </div>
+        <div className={`status ${tone}`}>
+          <span className="margin">
+            {result.percent === null
+              ? "n/a"
+              : `${result.percent - p >= 0 ? "+" : "−"}${Math.abs(result.percent - p).toFixed(1)} pts`}
+          </span>
+          <span>{STATUS_LABEL[result.status]}</span>
+        </div>
+        <div className="card-headline">
+          <span className="eyebrow">
+            {!result.reachable
+              ? "Your target"
+              : !result.passing && course.remaining === undefined
+                ? "To get back on track"
+                : "Room to miss"}
+          </span>
+          <h4>{headline}</h4>
+          <p>
+            {!result.reachable
+              ? `Even with perfect attendance, your best final result is ${fmt(result.bestFinal)}.`
+              : result.mustAttend === null
+                ? "Past absences make a 100% target unreachable."
+                : course.remaining !== undefined
+                  ? "Before the semester ends, at your current target."
+                  : result.passing
+                    ? "And still stay on the right side of your target."
+                    : "Attend them in a row to get back to your target."}
+          </p>
         </div>
         <div className="card-actions">
           <button
@@ -69,54 +124,6 @@ export default function CourseCard({
             Delete
           </button>
         </div>
-      </div>
-      <div className="attendance-row">
-        <div className="percentage">
-          {result.percent === null ? "n/a" : result.percent.toFixed(1)}
-          <span>%</span>
-        </div>
-        <span className={`status ${tone}`}>
-          <i aria-hidden="true" />
-          {STATUS_LABEL[result.status]}
-        </span>
-      </div>
-      <div
-        className="progress"
-        role="progressbar"
-        aria-label={`${course.name} attendance, target ${p}%`}
-        aria-valuenow={result.percent ?? 0}
-        aria-valuemin={0}
-        aria-valuemax={100}
-      >
-        <div className={tone} style={{ width: `${result.percent ?? 0}%` }} />
-        <i style={{ left: `${Math.min(p, 99.5)}%` }} />
-      </div>
-      <div className="progress-labels">
-        <span>
-          Attended {course.attended} / {course.total}
-        </span>
-        <span>Target {p}%</span>
-      </div>
-      <div className="card-headline">
-        <span className="eyebrow">
-          {!result.reachable
-            ? "Your target"
-            : !result.passing && course.remaining === undefined
-              ? "To get back on track"
-              : "Room to miss"}
-        </span>
-        <h4>{headline}</h4>
-        <p>
-          {!result.reachable
-            ? `Even with perfect attendance, your best final result is ${fmt(result.bestFinal)}.`
-            : result.mustAttend === null
-              ? "Past absences make a 100% target unreachable."
-              : course.remaining !== undefined
-                ? "Before the semester ends, at your current target."
-                : result.passing
-                  ? "And still stay on the right side of your target."
-                  : "Attend them in a row to get back to your target."}
-        </p>
       </div>
       {course.remaining !== undefined && (
         <div className="comparison" aria-label="End-of-semester comparisons">
